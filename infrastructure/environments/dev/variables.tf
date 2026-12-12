@@ -1,0 +1,76 @@
+variable "aws_region" {
+  description = "AWS region for deploying S3 resources."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "project_name" {
+  description = "Project name prefix for naming and tagging resources."
+  type        = string
+}
+
+variable "environment" {
+  description = "Target deployment environment name."
+  type        = string
+}
+
+variable "force_destroy" {
+  description = "Allow Terraform to destroy non-empty S3 buckets in dev."
+  type        = bool
+}
+
+variable "noncurrent_version_expiration_days" {
+  description = "Days before noncurrent S3 object versions expire."
+  type        = number
+}
+
+variable "enable_access_logging" {
+  description = "Enable CloudFront standard access logging to a lifecycle-managed S3 bucket."
+  type        = bool
+}
+
+variable "log_retention_days" {
+  description = "Retention days for CloudFront access logs when enabled."
+  type        = number
+}
+
+variable "price_class" {
+  description = "CloudFront distribution price class."
+  type        = string
+}
+
+variable "enable_github_oidc" {
+  description = "Set true only when explicitly approved to provision GitHub Actions OIDC IAM resources."
+  type        = bool
+  default     = false
+}
+
+variable "github_repository" {
+  description = "GitHub repository in 'owner/repo' format (required when enable_github_oidc is true)."
+  type        = string
+  default     = ""
+}
+
+variable "allowed_branch" {
+  description = "Branch permitted for dev deployments."
+  type        = string
+  default     = "development"
+}
+
+variable "create_oidc_provider" {
+  description = "Set true if the GitHub OIDC provider does not yet exist in this AWS account."
+  type        = bool
+  default     = true
+}
+
+variable "existing_oidc_provider_arn" {
+  description = "Existing GitHub OIDC provider ARN when create_oidc_provider is false."
+  type        = string
+  default     = ""
+}
+
+variable "tf_state_bucket_arn" {
+  description = "Optional ARN of remote Terraform state S3 bucket for read-only CI lookup."
+  type        = string
+  default     = null
+}

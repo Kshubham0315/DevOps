@@ -1,0 +1,150 @@
+name: Deploy CampusConnect (Prod)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prod-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-validate:
+    name: Build Frontend & Validate Terraform (Prod)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: campusconnect-dist-prod
+          path: dist/
+          retention-days: 5
+          if-no-files-found: error
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.16.2'
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive infrastructure
+
+      - name: Initialize Terraform (prod, backend disabled)
+        run: terraform -chdir=infrastructure/environments/prod init -backend=false -input=false
+
+      - name: Validate Terraform configuration (prod)
+        run: terraform -chdir=infrastructure/environments/prod validate
+
+  deploy-prod:
+    name: Deploy to AWS S3 & CloudFront (Prod)
+    needs: build-and-validate
+    runs-on: ubuntu-latest
+    # Requires manual approval via GitHub Environment protection rules ("Required reviewers")
+    # and deployment branch restriction to 'main' in Repository Settings -> Environments -> prod.
+    environment: prod
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: campusconnect-dist-prod
+          path: dist/
+
+      - name: Verify required OIDC role variable
+        env:
+          DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+        run: |
+          if [ -z "$DEPLOY_ROLE_ARN" ]; then
+            echo "::error::Missing GitHub Environment variable AWS_DEPLOY_ROLE_ARN in 'prod' environment."
+            exit 1
+          fi
+
+      - name: Configure AWS credentials via GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          mask-aws-account-id: true
+
+      - name: Setup Terraform (if reading remote state outputs)
+        if: ${{ vars.TF_STATE_BUCKET != '' }}
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.16.2'
+          terraform_wrapper: false
+
+      - name: Resolve prod S3 bucket and CloudFront distribution ID
+        id: targets
+        env:
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          VAR_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+          VAR_DIST_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+        run: |
+          BUCKET_NAME="$VAR_BUCKET_NAME"
+          DIST_ID="$VAR_DIST_ID"
+
+          if [ -n "$TF_STATE_BUCKET" ] && { [ -z "$BUCKET_NAME" ] || [ -z "$DIST_ID" ]; }; then
+            terraform -chdir=infrastructure/environments/prod init -input=false \
+              -backend-config="bucket=${TF_STATE_BUCKET}" \
+              -backend-config="key=environments/prod/terraform.tfstate" \
+              -backend-config="region=${AWS_REGION}" >/dev/null
+            BUCKET_NAME=$(terraform -chdir=infrastructure/environments/prod output -raw s3_bucket_name)
+            DIST_ID=$(terraform -chdir=infrastructure/environments/prod output -raw cloudfront_distribution_id)
+          fi
+
+          if [ -z "$BUCKET_NAME" ] || [ -z "$DIST_ID" ]; then
+            echo "::error::Set S3_BUCKET_NAME and CLOUDFRONT_DISTRIBUTION_ID (or enable remote state with TF_STATE_BUCKET) in the 'prod' GitHub Environment."
+            exit 1
+          fi
+
+          echo "::add-mask::${BUCKET_NAME}"
+          echo "::add-mask::${DIST_ID}"
+          echo "bucket_name=${BUCKET_NAME}" >> "$GITHUB_OUTPUT"
+          echo "distribution_id=${DIST_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Sync static build to S3 (prod)
+        env:
+          BUCKET_NAME: ${{ steps.targets.outputs.bucket_name }}
+        run: |
+          aws s3 sync dist "s3://${BUCKET_NAME}" --delete --exclude "assets/*" --cache-control "public, max-age=0, must-revalidate" --only-show-errors
+          aws s3 sync dist/assets "s3://${BUCKET_NAME}/assets" --delete --cache-control "public, max-age=31536000, immutable" --only-show-errors
+
+      - name: Invalidate CloudFront cache (prod)
+        env:
+          DIST_ID: ${{ steps.targets.outputs.distribution_id }}
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${DIST_ID}" \
+            --paths "/index.html" "/" \
+            --query 'Invalidation.Id' \
+            --output text >/dev/null
+          echo "CloudFront invalidation requested for prod environment."

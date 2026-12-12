@@ -1,0 +1,34 @@
+# Node & Frontend Build Artifacts
+node_modules/
+dist/
+.vite/
+*.local
+
+# Terraform State, Cache & Sensitive Files
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.auto.tfvars
+*secret*.tfvars
+*.pem
+*.key
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Sensitive Terraform variable files
+terraform.tfvars
