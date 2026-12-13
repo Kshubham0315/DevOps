@@ -1,4 +1,4 @@
-# CampusConnect – Student Opportunity & Career Hub
+# CampusConnect – Student Opportunity & Career Hub..
 
 A modern, responsive React + Vite single-page application (SPA) built for college students to explore sample internships, demo hackathons, curated official learning resources, student project showcases, and interactive career roadmaps—paired with modular AWS Terraform infrastructure and passwordless GitHub Actions OIDC CI/CD.
 
