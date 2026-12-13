@@ -29,12 +29,20 @@ resource "aws_iam_openid_connect_provider" "github" {
 locals {
   oidc_provider_arn = var.create_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : var.existing_oidc_provider_arn
 
-  # GitHub Actions emits `repo:<owner>/<repo>:environment:<env>` when a job targets
-  # a GitHub Environment. Supporting branch subject optionally allows flexibility
-  # while keeping trust scoped strictly to the configured repository and env/branch.
+  repo_parts = split("/", var.github_repository)
+  repo_with_ids = (
+    var.github_owner_id != null && var.github_repository_id != null
+    ? "${local.repo_parts[0]}@${var.github_owner_id}/${local.repo_parts[1]}@${var.github_repository_id}"
+    : null
+  )
+
+  # GitHub Actions emits `repo:<owner>/<repo>:environment:<env>` (or with `@<id>`
+  # suffixes when uniqueness IDs are enabled) when a job targets a GitHub Environment.
   allowed_subjects = distinct(compact([
     "repo:${var.github_repository}:environment:${var.environment}",
+    local.repo_with_ids != null ? "repo:${local.repo_with_ids}:environment:${var.environment}" : "",
     var.allow_branch_subject ? "repo:${var.github_repository}:ref:refs/heads/${var.allowed_branch}" : "",
+    var.allow_branch_subject && local.repo_with_ids != null ? "repo:${local.repo_with_ids}:ref:refs/heads/${var.allowed_branch}" : "",
   ]))
 }
 

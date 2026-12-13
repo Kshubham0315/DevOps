@@ -75,6 +75,8 @@ module "github_oidc" {
   project_name               = var.project_name
   environment                = var.environment
   github_repository          = var.github_repository
+  github_owner_id            = var.github_owner_id
+  github_repository_id       = var.github_repository_id
   allowed_branch             = var.allowed_branch
   create_oidc_provider       = var.create_oidc_provider
   existing_oidc_provider_arn = var.existing_oidc_provider_arn

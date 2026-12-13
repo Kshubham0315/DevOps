@@ -51,6 +51,18 @@ variable "github_repository" {
   default     = ""
 }
 
+variable "github_owner_id" {
+  description = "Optional numeric GitHub owner ID for OIDC sub uniqueness IDs."
+  type        = string
+  default     = null
+}
+
+variable "github_repository_id" {
+  description = "Optional numeric GitHub repository ID for OIDC sub uniqueness IDs."
+  type        = string
+  default     = null
+}
+
 variable "allowed_branch" {
   description = "Branch permitted for dev deployments."
   type        = string

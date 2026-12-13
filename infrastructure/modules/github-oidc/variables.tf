@@ -18,6 +18,18 @@ variable "github_repository" {
   }
 }
 
+variable "github_owner_id" {
+  description = "Optional numeric GitHub owner ID when GitHub OIDC sub includes uniqueness IDs (owner@id/repo@id)."
+  type        = string
+  default     = null
+}
+
+variable "github_repository_id" {
+  description = "Optional numeric GitHub repository ID when GitHub OIDC sub includes uniqueness IDs (owner@id/repo@id)."
+  type        = string
+  default     = null
+}
+
 variable "allowed_branch" {
   description = "Git branch name associated with this environment (e.g., development for dev, main for prod)."
   type        = string
