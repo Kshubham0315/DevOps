@@ -21,4 +21,9 @@ output "logs_bucket_id" {
 output "logs_bucket_domain_name" {
   description = "Domain name of the CloudFront access logs bucket, or null when access logging is disabled."
   value       = var.enable_access_logging ? aws_s3_bucket.logs[0].bucket_domain_name : null
+
+  depends_on = [
+    aws_s3_bucket_ownership_controls.logs,
+    aws_s3_bucket_acl.logs,
+  ]
 }
