@@ -53,6 +53,20 @@ module "static_site" {
   tags                               = local.common_tags
 }
 
+resource "aws_apigatewayv2_api" "observability" {
+  name          = "${var.project_name}-${var.environment}-observability-api"
+  protocol_type = "HTTP"
+
+  cors_configuration {
+    allow_origins = ["*"]
+    allow_methods = ["GET", "OPTIONS"]
+    allow_headers = ["Authorization", "Content-Type"]
+    max_age       = 300
+  }
+
+  tags = local.common_tags
+}
+
 module "cloudfront" {
   source = "../../modules/cloudfront"
 
@@ -64,7 +78,31 @@ module "cloudfront" {
   price_class                    = var.price_class
   enable_access_logging          = var.enable_access_logging
   logs_bucket_domain_name        = module.static_site.logs_bucket_domain_name
+  api_origin_domain_name         = trimprefix(aws_apigatewayv2_api.observability.api_endpoint, "https://")
   tags                           = local.common_tags
+}
+
+module "observability" {
+  source = "../../modules/observability"
+
+  project_name                = var.project_name
+  environment                 = var.environment
+  aws_region                  = var.aws_region
+  aws_account_id              = data.aws_caller_identity.current.account_id
+  api_id                      = aws_apigatewayv2_api.observability.id
+  api_execution_arn           = aws_apigatewayv2_api.observability.execution_arn
+  site_bucket_id              = module.static_site.bucket_id
+  site_bucket_arn             = module.static_site.bucket_arn
+  logs_bucket_id              = module.static_site.logs_bucket_id
+  logs_bucket_arn             = var.enable_access_logging ? "arn:aws:s3:::${module.static_site.logs_bucket_id}" : null
+  cloudfront_distribution_id  = module.cloudfront.distribution_id
+  cloudfront_distribution_arn = module.cloudfront.distribution_arn
+  cloudfront_domain_name      = module.cloudfront.distribution_domain_name
+  lambda_zip_path             = "${path.module}/../../../api/dist/lambda.zip"
+  admin_access_token          = var.admin_access_token
+  monthly_budget_usd          = var.monthly_budget_usd
+  budget_alert_emails         = var.budget_alert_emails
+  tags                        = local.common_tags
 }
 
 # Optional GitHub Actions OIDC Provider + Role (disabled until explicitly approved)

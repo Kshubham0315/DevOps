@@ -1,0 +1,297 @@
+.obs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.obs-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.obs-meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.obs-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  margin-bottom: var(--space-6);
+  font-size: var(--text-sm);
+}
+
+.obs-alert--error {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  border-color: #fecaca;
+}
+
+.obs-alert--info {
+  background-color: var(--color-info-bg);
+  color: var(--color-info-text);
+  border-color: #bae6fd;
+}
+
+.obs-alert--warning {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-color: #fde68a;
+}
+
+.badge--danger {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.obs-section-title {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-4);
+}
+
+.obs-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.obs-panel__title {
+  font-size: var(--text-lg);
+}
+
+.obs-kv-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+}
+
+.obs-kv {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.obs-kv__label {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.obs-kv__value {
+  font-weight: 600;
+  color: var(--color-navy-900);
+  font-size: var(--text-sm);
+  word-break: break-word;
+}
+
+/* Responsive accessible data table */
+.obs-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(440px, 70vh);
+  container-type: inline-size;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+}
+
+.obs-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.obs-table caption {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-navy-900);
+  background: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.obs-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--color-surface-muted);
+}
+
+.obs-table th,
+.obs-table td {
+  padding: 0.75rem var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.obs-table th {
+  font-weight: 600;
+  color: var(--color-navy-800);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.obs-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--color-white);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: var(--text-sm);
+}
+
+.obs-table__mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--text-xs);
+}
+
+@container (width < 560px) {
+  .obs-table,
+  .obs-table thead,
+  .obs-table tbody,
+  .obs-table tr,
+  .obs-table th,
+  .obs-table td {
+    display: block;
+  }
+
+  .obs-table thead {
+    display: none;
+  }
+
+  .obs-table tr {
+    margin-block-end: var(--space-3);
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .obs-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--color-surface-muted);
+  }
+
+  .obs-table td {
+    white-space: normal;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .obs-table td::before {
+    content: attr(data-label) ': ';
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+}
+
+/* Charts */
+.obs-chart-figure {
+  margin: 0;
+}
+
+.obs-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.obs-chart-caption {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Progress / Budget utilization */
+.obs-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-muted);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  margin: var(--space-3) 0;
+}
+
+.obs-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-purple-600), var(--color-purple-400));
+  transition: width var(--transition-base);
+}
+
+.obs-progress-fill--warn {
+  background: linear-gradient(90deg, #d97706, #f59e0b);
+}
+
+.obs-progress-fill--danger {
+  background: linear-gradient(90deg, #dc2626, #ef4444);
+}
+
+/* Admin login form */
+.obs-auth-card {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.obs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: var(--space-4);
+}
+
+.obs-field label {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--color-navy-900);
+}
+
+.obs-field__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.obs-field input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  color: var(--color-text-primary);
+}
+
+.obs-field input:user-invalid {
+  border-color: var(--color-danger-text);
+  background-color: var(--color-danger-bg);
+}
+
+.obs-field input:user-valid {
+  border-color: var(--color-success-text);
+}
+
+.obs-field__error {
+  display: none;
+  font-size: var(--text-xs);
+  color: var(--color-danger-text);
+}
+
+.obs-field input:user-invalid + .obs-field__error {
+  display: block;
+}

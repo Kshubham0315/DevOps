@@ -86,3 +86,21 @@ variable "tf_state_bucket_arn" {
   type        = string
   default     = null
 }
+
+variable "admin_access_token" {
+  description = "Bearer token required by the /api/budget admin endpoint."
+  type        = string
+  sensitive   = true
+}
+
+variable "monthly_budget_usd" {
+  description = "Monthly AWS cost budget threshold in USD."
+  type        = number
+  default     = 5
+}
+
+variable "budget_alert_emails" {
+  description = "Optional email addresses notified when AWS budget thresholds are exceeded."
+  type        = list(string)
+  default     = []
+}

@@ -13,6 +13,8 @@ const NAV_ITEMS = [
   { to: '/roadmaps', label: 'Roadmaps' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
+  { to: '/monitoring', label: 'Monitoring' },
+  { to: '/budget', label: 'Budget' },
 ];
 
 export function Navbar() {

@@ -29,11 +29,12 @@
 }
 
 .navbar__link {
-  padding: 0.45rem 0.75rem;
+  padding: 0.45rem 0.65rem;
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text-secondary);
+  white-space: nowrap;
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
@@ -70,7 +71,7 @@
   display: none;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   .navbar__links,
   .navbar__actions {
     display: none;

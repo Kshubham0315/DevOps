@@ -9,6 +9,8 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { RoadmapsPage } from './pages/RoadmapsPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { MonitoringPage } from './pages/MonitoringPage';
+import { BudgetPage } from './pages/BudgetPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function ScrollToTop() {
@@ -33,6 +35,8 @@ export default function App() {
           <Route path="/roadmaps" element={<RoadmapsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/monitoring" element={<MonitoringPage />} />
+          <Route path="/budget" element={<BudgetPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </MainLayout>

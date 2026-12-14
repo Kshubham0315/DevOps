@@ -77,6 +77,16 @@ export function Footer() {
                   Contact Demo
                 </Link>
               </li>
+              <li>
+                <Link to="/monitoring" className="footer__link">
+                  S3 &amp; Site Monitoring
+                </Link>
+              </li>
+              <li>
+                <Link to="/budget" className="footer__link">
+                  Admin Cost &amp; Budget
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

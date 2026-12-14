@@ -46,6 +46,12 @@ variable "logs_bucket_domain_name" {
   default     = null
 }
 
+variable "api_origin_domain_name" {
+  description = "Optional HTTPS domain name of the API Gateway HTTP API origin for /api/* routing."
+  type        = string
+  default     = null
+}
+
 variable "tags" {
   description = "Resource tags applied to CloudFront and IAM resources."
   type        = map(string)

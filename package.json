@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:api": "esbuild api/index.mjs --bundle --platform=node --target=node22 --format=esm --minify --outfile=api/dist/index.mjs --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" && touch -t 202601010000 api/dist/index.mjs && zip -j -X api/dist/lambda.zip api/dist/index.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -15,6 +16,11 @@
     "react-router-dom": "^7.6.0"
   },
   "devDependencies": {
+    "@aws-sdk/client-budgets": "^3.1189.0",
+    "@aws-sdk/client-cloudfront": "^3.1189.0",
+    "@aws-sdk/client-cloudwatch": "^3.1189.0",
+    "@aws-sdk/client-cost-explorer": "^3.1189.0",
+    "@aws-sdk/client-s3": "^3.1189.0",
     "@vitejs/plugin-react": "^4.5.0",
     "vite": "^6.3.5"
   }

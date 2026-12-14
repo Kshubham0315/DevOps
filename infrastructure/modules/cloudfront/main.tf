@@ -10,7 +10,8 @@ terraform {
 }
 
 locals {
-  origin_id = "s3-${var.s3_bucket_id}"
+  origin_id     = "s3-${var.s3_bucket_id}"
+  api_origin_id = "apigw-${var.project_name}-${var.environment}"
 }
 
 # ------------------------------------------------------------------------------
@@ -87,6 +88,35 @@ resource "aws_cloudfront_distribution" "this" {
     domain_name              = var.s3_bucket_regional_domain_name
     origin_id                = local.origin_id
     origin_access_control_id = aws_cloudfront_origin_access_control.this.id
+  }
+
+  dynamic "origin" {
+    for_each = var.api_origin_domain_name != null ? [var.api_origin_domain_name] : []
+    content {
+      domain_name = origin.value
+      origin_id   = local.api_origin_id
+
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "https-only"
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
+    }
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = var.api_origin_domain_name != null ? [1] : []
+    content {
+      path_pattern             = "/api/*"
+      allowed_methods          = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+      cached_methods           = ["GET", "HEAD"]
+      target_origin_id         = local.api_origin_id
+      viewer_protocol_policy   = "redirect-to-https"
+      compress                 = true
+      cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # Managed-CachingDisabled
+      origin_request_policy_id = "b689b0a8-53d0-40bf-baf2-673838b597ac" # Managed-AllViewerExceptHostHeader
+    }
   }
 
   ordered_cache_behavior {
